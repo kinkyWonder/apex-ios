@@ -4,8 +4,14 @@ import ImageIO
 
 enum WingStore {
     private static let service = "com.kinkywonder.apexios.token"
-    static var groupID: String? { info("KrispyAppGroup") }
-    private static var keychainGroup: String? { info("KrispyKeychainGroup") }
+    private static var sideloadGroup: String? {
+        let groups = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
+        return KrispySigningGroups.sideloadGroup(configured: info("KrispyAppGroup"), provisioned: groups)
+    }
+    static var groupID: String? { sideloadGroup ?? info("KrispyAppGroup") }
+    // A real App Groups entitlement also grants the group as a Keychain access
+    // group. This avoids dependence on the original team prefix after re-signing.
+    private static var keychainGroup: String? { sideloadGroup ?? info("KrispyKeychainGroup") }
     private static func info(_ key: String) -> String? {
         guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String,
               !value.isEmpty, !value.contains("$(") else { return nil }

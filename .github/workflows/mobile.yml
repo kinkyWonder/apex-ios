@@ -28,6 +28,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/Payload"
           APP="$RUNNER_TEMP/krispy/Build/Products/Debug-iphoneos/Krispy.app"
           test -d "$APP/PlugIns/KrispyWidgets.appex"
+          ./package-altstore.sh "$APP" "$RUNNER_TEMP/Krispy-iOS-for-AltStore.ipa"
           cp -R "$APP" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP"
           ditto -c -k --keepParent Payload Krispy-iOS-unsigned.ipa
@@ -35,6 +36,11 @@ jobs:
         with:
           name: Krispy-iOS-unsigned-not-installable
           path: ${{ runner.temp }}/Krispy-iOS-unsigned.ipa
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Krispy-iOS-for-AltStore
+          path: ${{ runner.temp }}/Krispy-iOS-for-AltStore.ipa
           if-no-files-found: error
   android:
     name: Android debug APK

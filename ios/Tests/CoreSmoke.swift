@@ -49,6 +49,12 @@ enum CoreSmoke {
         <h3>Olympus</h3><span data-tz="\(nowEpoch+120)">C</span><span data-tz="\(nowEpoch+240)">D</span>
         """
         precondition(WingPublicRotation.parse(html, at: now).map(\.key) == ["worlds-edge", "olympus"])
+        let group = "group.com.kinkywonder.apexios"
+        precondition(KrispySigningGroups.sideloadGroup(configured: group, provisioned: []) == nil)
+        precondition(KrispySigningGroups.sideloadGroup(configured: group, provisioned: [group + ".A1B2C3D4E5"]) == group + ".A1B2C3D4E5")
+        precondition(KrispySigningGroups.sideloadGroup(configured: group, provisioned: [group, "group.com.altstore.X1X2X3X4X5"]) == group)
+        precondition(KrispySigningGroups.sideloadGroup(configured: group, provisioned: [group + ".A1B2C3D4E5", group + ".A1B2C3D4E6"]) == nil)
+        precondition(KrispySigningGroups.sideloadGroup(configured: group, provisioned: [group + ".bad"]) == nil)
         print("Krispy iOS core smoke passed")
     }
 }

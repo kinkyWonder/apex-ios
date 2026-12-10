@@ -22,7 +22,13 @@
 
 [GitHub Actions](https://github.com/kinkyWonder/apex-ios/actions) собирает iOS на облачном Mac. Артефакт без подписи **нельзя просто открыть на iPhone**.
 
-- Вариант без платной команды: [AltStore Classic для Windows](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows). Импортируй распакованный `.ipa` в AltStore, не удаляй расширение виджетов и обновляй подпись раз в семь дней. Переподпись Krispy этим способом не проверена: если AltStore изменит App Group или общий Keychain, виджеты могут не увидеть сохранённый профиль.
+1. Установи [AltStore Classic с Windows](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows). Платный Apple Developer не нужен, но на iPhone нужно включить **Режим разработчика** в «Конфиденциальность и безопасность». Это настройка устройства, а не подписка.
+2. В последней успешной сборке скачай артефакт **Krispy-iOS-for-AltStore**, распакуй внешний ZIP и перенеси `Krispy-iOS-for-AltStore.ipa` в «Файлы» на iPhone. В **AltStore → My Apps → +** выбери этот IPA. Если AltStore предлагает убрать расширения, оставь их.
+3. Открой Krispy, сохрани UID и токен. Удержи пустое место на домашнем экране → **Изменить → Добавить виджет → Krispy**. Выбери «Ранг и цель», «График RP» или «Ротация карт».
+4. Раз в семь дней нажимай **Refresh All** в AltStore, когда iPhone подключён к ПК по USB или оба устройства в одной сети и запущен AltServer.
+
+IPA для AltStore содержит расширение и описания App Groups для переподписи. Это **не** готовая подпись под твой Apple ID. Фактическая установка и работа виджетов на iPhone не проверены. Если виджеты видны, но не получают данные, не переустанавливай приложение с потерей истории: сначала проверь, что выбрал именно сборку для AltStore и сохранил профиль.
+
 - Для полноценного распространения можно настроить подпись приложения и расширения в GitHub Actions и отправить сборку в [TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/). Нужна команда Apple Developer Program с App Groups.
 
 Apple: [запуск на физическом устройстве](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices), [режим разработчика](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device), [App Groups](https://developer.apple.com/documentation/xcode/configuring-app-groups).
