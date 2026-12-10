@@ -2,7 +2,6 @@ name: Mobile builds
 on:
   push:
     branches: [main]
-    paths: ['ios/**', 'android/**', 'assets/**']
   pull_request:
   workflow_dispatch:
 
@@ -23,11 +22,12 @@ jobs:
       - working-directory: ios
         run: |
           xcodebuild -version
+          ./test-core.sh
           xcodegen generate
           xcodebuild -project Wingman.xcodeproj -scheme Wingman -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/wingman" CODE_SIGNING_ALLOWED=NO build
           mkdir -p "$RUNNER_TEMP/Payload"
           APP="$RUNNER_TEMP/wingman/Build/Products/Debug-iphoneos/Wingman.app"
-          test -d "$APP/PlugIns"
+          test -d "$APP/PlugIns/WingmanWidgets.appex"
           cp -R "$APP" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP"
           ditto -c -k --keepParent Payload Wingman-iOS-unsigned.ipa
@@ -47,8 +47,8 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.4.0'
-      - run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+          gradle-version: '9.3.1'
+      - run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
       - run: gradle -p android :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:

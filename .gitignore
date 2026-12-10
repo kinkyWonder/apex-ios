@@ -1,0 +1,16 @@
+.DS_Store
+**/.DS_Store
+*.xcuserstate
+xcuserdata/
+**/.gradle/
+**/build/
+**/.build/
+**/local.properties
+ios/Wingman.xcodeproj/
+*.mobileprovision
+*.p12
+*.jks
+*.keystore
+*.apk
+*.ipa
+.env*

@@ -1,0 +1,85 @@
+name: Wingman
+options:
+  minimumXcodeGenVersion: 2.40.0
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    WINGMAN_BUNDLE_ID: com.kinkywonder.apexios
+    WINGMAN_APP_GROUP: group.com.kinkywonder.apexios
+    SWIFT_EMIT_LOC_STRINGS: NO
+targets:
+  Wingman:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+      - path: ../assets
+        type: folder
+        optional: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WINGMAN_BUNDLE_ID)
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Config/App-Info.plist
+      properties:
+        CFBundleDisplayName: Wingman
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        WingmanAppGroup: $(WINGMAN_APP_GROUP)
+        WingmanKeychainGroup: $(AppIdentifierPrefix)$(WINGMAN_BUNDLE_ID).shared
+    entitlements:
+      path: Config/App.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(WINGMAN_APP_GROUP)
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)$(WINGMAN_BUNDLE_ID).shared
+    dependencies:
+      - target: WingmanWidgets
+        embed: true
+  WingmanWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Shared
+      - path: ../assets
+        type: folder
+        optional: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WINGMAN_BUNDLE_ID).widgets
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: Config/Widgets-Info.plist
+      properties:
+        CFBundleDisplayName: Wingman
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        WingmanAppGroup: $(WINGMAN_APP_GROUP)
+        WingmanKeychainGroup: $(AppIdentifierPrefix)$(WINGMAN_BUNDLE_ID).shared
+    entitlements:
+      path: Config/Widgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(WINGMAN_APP_GROUP)
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)$(WINGMAN_BUNDLE_ID).shared
+schemes:
+  Wingman:
+    build:
+      targets:
+        Wingman: all
+    run:
+      config: Debug
+      executable: Wingman

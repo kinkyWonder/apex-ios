@@ -1,0 +1,122 @@
+import SwiftUI
+import WidgetKit
+
+private struct WingEntry: TimelineEntry {
+    var date: Date
+    var settings: WingSettings
+    var data: WingSnapshot
+    var configured: Bool
+}
+
+private enum WingWidgetKind: String {
+    case rank = "Wingman.Rank"
+    case history = "Wingman.History"
+    case map = "Wingman.Map"
+    func title(_ l: WingLanguage) -> String {
+        switch self {
+        case .rank: l.t("Ранг и цель", "Rank and goal")
+        case .history: l.t("График RP", "RP chart")
+        case .map: l.t("Ротация карт", "Map rotation")
+        }
+    }
+    func description(_ l: WingLanguage) -> String {
+        switch self {
+        case .rank: l.t("Твой ранг, RP и прогресс до цели.", "Your rank, RP and progress towards the next tier.")
+        case .history: l.t("Изменения RP за сегодня.", "Today's changes in RP.")
+        case .map: l.t("Карта и время до её смены.", "Current map and time until rotation.")
+        }
+    }
+    var family: WidgetFamily { self == .rank ? .systemMedium : .systemSmall }
+}
+
+private struct WingProvider: TimelineProvider {
+    let kind: WingWidgetKind
+    func placeholder(in context: Context) -> WingEntry {
+        let prefs = WingStore.settings()
+        return .init(date: .now, settings: prefs, data: .example(), configured: true)
+    }
+    func getSnapshot(in context: Context, completion: @escaping (WingEntry) -> Void) {
+        if context.isPreview { completion(placeholder(in: context)); return }
+        let settings = WingStore.settings()
+        completion(.init(date: .now, settings: settings, data: WingStore.snapshot(for: settings),
+                         configured: settings.hasUID && WingStore.token() != nil))
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<WingEntry>) -> Void) {
+        Task {
+            let prefs = WingStore.settings()
+            let configured = prefs.hasUID && WingStore.token() != nil
+            let data = configured
+                ? await WingRefresher.shared.refresh(prefs, period: prefs.widgetInterval)
+                : WingStore.snapshot(for: prefs)
+            let now = Date()
+            var changes: [Date] = [now]
+            if kind == .map {
+                let slots = data.maps[prefs.mapMode] ?? []
+                changes += slots.flatMap { [$0.start, $0.end] }.filter { $0 > now && $0.timeIntervalSince(now) <= 86_400 }
+            } else if let midnight = Calendar.autoupdatingCurrent.nextDate(after: now, matching: .init(hour: 0, minute: 0),
+                                                                         matchingPolicy: .nextTime) {
+                changes.append(midnight)
+            }
+            if kind == .rank, let end = data.rank?.end(prefs), end > now { changes.append(end) }
+            let entries = Array(Set(changes).sorted().prefix(12)).map {
+                WingEntry(date: $0, settings: prefs, data: data, configured: configured)
+            }
+            let check = max(data.retryAt ?? now, now.addingTimeInterval(prefs.widgetInterval))
+            completion(Timeline(entries: entries, policy: configured ? .after(check) : .never))
+        }
+    }
+}
+private struct WingWidgetBody: View {
+    let entry: WingEntry
+    let kind: WingWidgetKind
+    var body: some View {
+        let l = entry.settings.language
+        let theme = entry.settings.theme
+        Group {
+            if entry.configured {
+                switch kind {
+                case .rank:
+                    WingRankCard(data: entry.data, settings: entry.settings, at: entry.date)
+                case .history:
+                    WingHistoryCard(data: entry.data, settings: entry.settings, at: entry.date)
+                case .map:
+                    WingMapCard(slot: entry.data.current(entry.settings.mapMode, at: entry.date),
+                                mode: entry.settings.mapMode, settings: entry.settings, at: entry.date, widget: true)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 7) {
+                    Image(systemName: "chevron.up").foregroundStyle(Color.cyan)
+                    Text("WINGMAN").font(.system(.headline, design: .monospaced, weight: .black))
+                    Text(l.t("Открой приложение и подключи профиль.", "Open Wingman and connect your profile."))
+                        .font(.caption2).foregroundStyle(.secondary).lineLimit(3).minimumScaleFactor(0.62)
+                }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).padding(14)
+            }
+        }
+        .overlay(WingBorder(theme: theme))
+        .containerBackground(for: .widget) { WingMaterial(theme: theme) }
+    }
+}
+
+private struct WingWidget: Widget {
+    let kind: WingWidgetKind
+    var body: some WidgetConfiguration {
+        let l = WingStore.settings().language
+        return StaticConfiguration(kind: kind.rawValue, provider: WingProvider(kind: kind)) {
+            WingWidgetBody(entry: $0, kind: kind)
+        }
+        .configurationDisplayName(kind.title(l))
+        .description(kind.description(l))
+        .supportedFamilies([kind.family])
+        .contentMarginsDisabled()
+        .containerBackgroundRemovable(true)
+    }
+}
+
+@main
+struct WingmanWidgets: WidgetBundle {
+    var body: some Widget {
+        WingWidget(kind: .rank)
+        WingWidget(kind: .history)
+        WingWidget(kind: .map)
+    }
+}

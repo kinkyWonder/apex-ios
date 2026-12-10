@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' version '9.1.1' }
+android {
+    namespace 'com.kinkywonder.wingman'
+    compileSdk 37
+    defaultConfig {
+        applicationId 'com.kinkywonder.wingman'
+        minSdk 26
+        targetSdk 37
+        versionCode 1
+        versionName '1.0.0'
+    }
+    sourceSets { main { assets.srcDirs += file('../../assets') } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
