@@ -276,6 +276,9 @@ private struct WingDashboard: View {
             Text(l.t("Удержи пустое место → «Изменить» → «Добавить виджет» → Krispy. Доступны ранг, график RP и карта.",
                      "Touch and hold an empty area → Edit → Add Widget → Krispy. Choose Rank, RP, or Map."))
                 .font(.footnote).foregroundStyle(.secondary)
+            Text(l.t("Удержи отдельную плитку → «Изменить виджет», чтобы выбрать оформление. У карты там же можно выбрать режим.",
+                     "Touch and hold a tile → Edit Widget to select its own theme. The map widget can also select its own mode."))
+                .font(.caption).foregroundStyle(.secondary)
             Text(l.t("В режиме «Прозрачные» стекло рисует iOS. Частоту фоновых обновлений тоже определяет iOS.",
                      "In Clear mode, iOS draws the glass. iOS also determines the timing of background updates."))
                 .font(.caption).foregroundStyle(.secondary)
@@ -331,10 +334,10 @@ private struct WingSettingsView: View {
                         Text("Русский").tag(WingLanguage.ru)
                         Text("English").tag(WingLanguage.en)
                     }
-                    Picker(l.t("Тема", "Theme"), selection: $draft.theme) {
+                    Picker(l.t("Тема по умолчанию", "Default theme"), selection: $draft.theme) {
                         ForEach(WingTheme.allCases) { theme in Text(theme.title(l)).tag(theme) }
                     }
-                    Picker(l.t("Карта на виджете", "Map widget mode"), selection: $draft.mapMode) {
+                    Picker(l.t("Режим карты по умолчанию", "Default map mode"), selection: $draft.mapMode) {
                         ForEach(WingMode.allCases) { mode in Text(mode.title(l)).tag(mode) }
                     }
                     Picker(l.t("Интервал обновления", "Refresh interval"), selection: $draft.interval) {

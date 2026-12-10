@@ -55,6 +55,13 @@ enum CoreSmoke {
         precondition(KrispySigningGroups.sideloadGroup(configured: group, provisioned: [group, "group.com.altstore.X1X2X3X4X5"]) == group)
         precondition(KrispySigningGroups.sideloadGroup(configured: group, provisioned: [group + ".A1B2C3D4E5", group + ".A1B2C3D4E6"]) == nil)
         precondition(KrispySigningGroups.sideloadGroup(configured: group, provisioned: [group + ".bad"]) == nil)
+        let defaults = WingSettings(uid: "123456", theme: .glass, mapMode: .ranked)
+        let rankWidget = defaults.withWidgetPresentation(theme: .classic, mapMode: nil)
+        let mapWidget = defaults.withWidgetPresentation(theme: nil, mapMode: .wildcard)
+        precondition(rankWidget.theme == .classic && rankWidget.mapMode == .ranked)
+        precondition(mapWidget.theme == .glass && mapWidget.mapMode == .wildcard)
+        precondition(defaults.theme == .glass && defaults.mapMode == .ranked)
+        precondition(rankWidget.account == defaults.account && mapWidget.account == defaults.account)
         print("Krispy iOS core smoke passed")
     }
 }

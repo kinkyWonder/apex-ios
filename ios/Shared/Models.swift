@@ -59,6 +59,12 @@ struct WingSettings: Codable, Equatable, Sendable {
     var hasUID: Bool { !uid.isEmpty && uid.count <= 32 && uid.utf8.allSatisfy { (48...57).contains($0) } }
     var appInterval: TimeInterval { Double(Self.intervals.contains(interval) ? interval : 15) * 60 }
     var widgetInterval: TimeInterval { max(15 * 60, appInterval) }
+    func withWidgetPresentation(theme: WingTheme?, mapMode: WingMode?) -> Self {
+        var result = self
+        result.theme = theme ?? self.theme
+        result.mapMode = mapMode ?? self.mapMode
+        return result
+    }
 }
 
 struct WingRank: Codable, Equatable, Sendable {

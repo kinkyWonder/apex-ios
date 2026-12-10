@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -29,41 +30,48 @@ private enum WingWidgetKind: String {
     var family: WidgetFamily { self == .rank ? .systemMedium : .systemSmall }
 }
 
-private struct WingProvider: TimelineProvider {
+private struct WingProvider<Intent: KrispyWidgetPresentationIntent>: AppIntentTimelineProvider {
     let kind: WingWidgetKind
+
     func placeholder(in context: Context) -> WingEntry {
-        let prefs = WingStore.settings()
-        return .init(date: .now, settings: prefs, data: .example(), configured: true)
+        .init(date: .now, settings: WingStore.settings(), data: .example(), configured: true)
     }
-    func getSnapshot(in context: Context, completion: @escaping (WingEntry) -> Void) {
-        if context.isPreview { completion(placeholder(in: context)); return }
-        let settings = WingStore.settings()
-        completion(.init(date: .now, settings: settings, data: WingStore.snapshot(for: settings),
-                         configured: settings.hasUID && WingStore.token() != nil))
+
+    private func resolvedPreferences(for configuration: Intent) -> WingSettings {
+        WingStore.settings().withWidgetPresentation(
+            theme: configuration.appearance.themeOverride,
+            mapMode: configuration.modeOverride
+        )
     }
-    func getTimeline(in context: Context, completion: @escaping (Timeline<WingEntry>) -> Void) {
-        Task {
-            let prefs = WingStore.settings()
-            let configured = prefs.hasUID && WingStore.token() != nil
-            let data = configured
-                ? await WingRefresher.shared.refresh(prefs, period: prefs.widgetInterval)
-                : WingStore.snapshot(for: prefs)
-            let now = Date()
-            var changes: [Date] = [now]
-            if kind == .map {
-                let slots = data.maps[prefs.mapMode] ?? []
-                changes += slots.flatMap { [$0.start, $0.end] }.filter { $0 > now && $0.timeIntervalSince(now) <= 86_400 }
-            } else if let midnight = Calendar.autoupdatingCurrent.nextDate(after: now, matching: .init(hour: 0, minute: 0),
-                                                                         matchingPolicy: .nextTime) {
-                changes.append(midnight)
-            }
-            if kind == .rank, let end = data.rank?.end(prefs), end > now { changes.append(end) }
-            let entries = Array(Set(changes).sorted().prefix(12)).map {
-                WingEntry(date: $0, settings: prefs, data: data, configured: configured)
-            }
-            let check = max(data.retryAt ?? now, now.addingTimeInterval(prefs.widgetInterval))
-            completion(Timeline(entries: entries, policy: configured ? .after(check) : .never))
+
+    func snapshot(for configuration: Intent, in context: Context) async -> WingEntry {
+        let prefs = resolvedPreferences(for: configuration)
+        return .init(date: .now, settings: prefs,
+                     data: context.isPreview ? .example() : WingStore.snapshot(for: prefs),
+                     configured: context.isPreview || (prefs.hasUID && WingStore.token() != nil))
+    }
+
+    func timeline(for configuration: Intent, in context: Context) async -> Timeline<WingEntry> {
+        let prefs = resolvedPreferences(for: configuration)
+        let configured = prefs.hasUID && WingStore.token() != nil
+        let data = configured
+            ? await WingRefresher.shared.refresh(prefs, period: prefs.widgetInterval)
+            : WingStore.snapshot(for: prefs)
+        let now = Date()
+        var changes: [Date] = [now]
+        if kind == .map {
+            let slots = data.maps[prefs.mapMode] ?? []
+            changes += slots.flatMap { [$0.start, $0.end] }.filter { $0 > now && $0.timeIntervalSince(now) <= 86_400 }
+        } else if let midnight = Calendar.autoupdatingCurrent.nextDate(after: now, matching: .init(hour: 0, minute: 0),
+                                                                     matchingPolicy: .nextTime) {
+            changes.append(midnight)
         }
+        if kind == .rank, let end = data.rank?.end(prefs), end > now { changes.append(end) }
+        let entries = Array(Set(changes).sorted().prefix(12)).map {
+            WingEntry(date: $0, settings: prefs, data: data, configured: configured)
+        }
+        let check = max(data.retryAt ?? now, now.addingTimeInterval(prefs.widgetInterval))
+        return Timeline(entries: entries, policy: configured ? .after(check) : .never)
     }
 }
 private struct WingWidgetBody: View {
@@ -98,9 +106,9 @@ private struct WingWidgetBody: View {
 }
 
 @MainActor
-private func configuration(_ kind: WingWidgetKind) -> some WidgetConfiguration {
+private func configuration<Intent: KrispyWidgetPresentationIntent>(_ kind: WingWidgetKind, intent: Intent.Type) -> some WidgetConfiguration {
     let l = WingStore.settings().language
-    return StaticConfiguration(kind: kind.rawValue, provider: WingProvider(kind: kind)) {
+    return AppIntentConfiguration(kind: kind.rawValue, intent: intent, provider: WingProvider<Intent>(kind: kind)) {
         WingWidgetBody(entry: $0, kind: kind)
     }
     .configurationDisplayName(kind.title(l))
@@ -111,13 +119,13 @@ private func configuration(_ kind: WingWidgetKind) -> some WidgetConfiguration {
 }
 
 private struct WingRankWidget: Widget {
-    var body: some WidgetConfiguration { configuration(.rank) }
+    var body: some WidgetConfiguration { configuration(.rank, intent: KrispyCardIntent.self) }
 }
 private struct WingHistoryWidget: Widget {
-    var body: some WidgetConfiguration { configuration(.history) }
+    var body: some WidgetConfiguration { configuration(.history, intent: KrispyCardIntent.self) }
 }
 private struct WingMapWidget: Widget {
-    var body: some WidgetConfiguration { configuration(.map) }
+    var body: some WidgetConfiguration { configuration(.map, intent: KrispyMapIntent.self) }
 }
 
 @main

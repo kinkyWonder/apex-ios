@@ -33,6 +33,12 @@ IPA для AltStore содержит расширение и описания Ap
 
 Apple: [запуск на физическом устройстве](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices), [режим разработчика](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device), [App Groups](https://developer.apple.com/documentation/xcode/configuring-app-groups).
 
+### Настроить отдельные виджеты
+
+В галерее **Krispy** есть три разные плитки: средняя «Ранг и цель», маленькая «График RP» и маленькая «Ротация карт». Добавь каждую отдельно. Можно добавить несколько экземпляров карты, например один для рейтинга, второй для пабов.
+
+Удержи нужную плитку → **Изменить виджет** → **Оформление**: «Стекло», «Классика» или «Как в приложении». У карты есть отдельный выбор режима. Настройки одной плитки не меняют остальные. Если старая плитка не показывает меню настройки, убери только плитку и добавь её заново; профиль и история останутся в приложении.
+
 ## Android
 
 Скачай Android APK из последней успешной сборки в [Actions](https://github.com/kinkyWonder/apex-ios/actions). Распакуй скачанный ZIP, открой APK на телефоне и разреши Android установку для этого источника, если система попросит. Это тестовая сборка, не Google Play. Для локальной сборки открой папку `android` в актуальной Android Studio, установи SDK Platform 37, Build Tools 36.0.0 и JDK 17. Выходной файл Android Studio: `android/app/build/outputs/apk/debug/app-debug.apk`. На Linux можно также выполнить `bash android/build-debug-linux.sh`: этот скрипт собирает и проверяет подписанный APK, при отсутствии SDK загружает инструменты Google и проверяет SHA-256. Для обновления поверх старой установки нужно подписывать обе сборки одним ключом.
