@@ -1,0 +1,57 @@
+name: Mobile builds
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'android/**', 'assets/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: iOS (device, unsigned)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - working-directory: ios
+        run: |
+          xcodebuild -version
+          xcodegen generate
+          xcodebuild -project Wingman.xcodeproj -scheme Wingman -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/wingman" CODE_SIGNING_ALLOWED=NO build
+          mkdir -p "$RUNNER_TEMP/Payload"
+          APP="$RUNNER_TEMP/wingman/Build/Products/Debug-iphoneos/Wingman.app"
+          test -d "$APP/PlugIns"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          ditto -c -k --keepParent Payload Wingman-iOS-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wingman-iOS-unsigned-not-installable
+          path: ${{ runner.temp }}/Wingman-iOS-unsigned.ipa
+          if-no-files-found: error
+  android:
+    name: Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.4.0'
+      - run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+      - run: gradle -p android :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wingman-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
