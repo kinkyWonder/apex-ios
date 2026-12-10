@@ -42,7 +42,7 @@ struct WingAPI {
         request.setValue(key, forHTTPHeaderField: "Authorization")
         // ALS uses Apache content negotiation; an application/json-only header can return HTTP 406.
         request.setValue("*/*", forHTTPHeaderField: "Accept")
-        request.setValue("WingmanIOS/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("KrispyIOS/1.0", forHTTPHeaderField: "User-Agent")
         let data: Data, reply: URLResponse
         do {
             (data, reply) = try await Self.session.data(for: request)

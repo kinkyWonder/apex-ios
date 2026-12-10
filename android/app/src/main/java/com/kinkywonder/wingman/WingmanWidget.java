@@ -21,7 +21,7 @@ public final class WingmanWidget extends AppWidgetProvider {
         RemoteViews view=new RemoteViews(c.getPackageName(),R.layout.widget);
         int rp=rank.optInt("rp",-1);
         view.setTextViewText(R.id.widget_rank,rp>=0?Data.rankName(rank)+" · "+Data.n(rp,ru)+" RP":"— RP");
-        view.setTextViewText(R.id.widget_info,map.has("map")?Data.name(map.optString("map"),ru):(ru?"Открыть Wingman":"Open Wingman"));
+        view.setTextViewText(R.id.widget_info,map.has("map")?Data.name(map.optString("map"),ru):(ru?"Открыть Krispy":"Open Krispy"));
         view.setOnClickPendingIntent(R.id.widget_root,PendingIntent.getActivity(c,901,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
         return view;
     }

@@ -49,6 +49,6 @@ enum CoreSmoke {
         <h3>Olympus</h3><span data-tz="\(nowEpoch+120)">C</span><span data-tz="\(nowEpoch+240)">D</span>
         """
         precondition(WingPublicRotation.parse(html, at: now).map(\.key) == ["worlds-edge", "olympus"])
-        print("Wingman iOS core smoke passed")
+        print("Krispy iOS core smoke passed")
     }
 }

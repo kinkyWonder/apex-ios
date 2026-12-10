@@ -1,6 +1,6 @@
-# Wingman — Apex Legends RP Tracker
+# Krispy — Apex Legends RP Tracker
 
-Нативные приложения для iPhone и Android. Отдельной веб-версии нет. Wingman показывает текущий ранг и RP, цель следующего звания, локальный график RP и ротацию Apex Legends: рейтинг, пабы, джокер.
+Нативные приложения для iPhone и Android. Отдельной веб-версии нет. Krispy показывает текущий ранг и RP, цель следующего звания, локальный график RP и ротацию Apex Legends: рейтинг, пабы, джокер.
 
 ## iPhone 11, iOS 26.3.1
 
@@ -11,14 +11,19 @@
    git clone https://github.com/kinkyWonder/apex-ios.git
    cd apex-ios/ios
    xcodegen generate
-   open Wingman.xcodeproj
+   open Krispy.xcodeproj
    ```
 
-3. В Xcode → **Settings → Accounts** добавь свой Apple Account. В **Signing & Capabilities** выбери одну и ту же команду разработчика для приложения и расширения виджетов. Нужна команда, которая может зарегистрировать **App Groups**: личная бесплатная Team может не предоставлять эту возможность. Если стандартные идентификаторы заняты, поменяй `WINGMAN_BUNDLE_ID` и `WINGMAN_APP_GROUP` в `project.yml` и перегенерируй проект. Зарегистрируй одну группу для приложения и `WingmanWidgets`; оба targets должны быть подписаны той же командой.
-4. Подключи iPhone кабелем, разблокируй, подтверди доверие к Mac и выбери телефон в Xcode. Включи **Настройки → Конфиденциальность и безопасность → Режим разработчика**, если система попросит. Запусти схему **Wingman** кнопкой ▶.
-5. В приложении введи числовой Apex UID и ключ Apex Legends Status. Не отправляй ключ в Issues и не добавляй в GitHub Secrets: приложение хранит его на телефоне. После первой загрузки зажми экран «Домой» → **Изменить → Добавить виджет → Wingman**. Добавь широкую карточку ранга и две маленькие: график RP и карту. Тему, язык, режим карты и желаемый интервал выбирай в приложении.
+3. В Xcode → **Settings → Accounts** добавь свой Apple Account. В **Signing & Capabilities** выбери одну и ту же команду разработчика для приложения и расширения виджетов. Нужна команда, которая может зарегистрировать **App Groups**: личная бесплатная Team может не предоставлять эту возможность. Если стандартные идентификаторы заняты, поменяй `KRISPY_BUNDLE_ID` и `KRISPY_APP_GROUP` в `project.yml` и перегенерируй проект. Зарегистрируй одну группу для приложения и `KrispyWidgets`; оба targets должны быть подписаны той же командой.
+4. Подключи iPhone кабелем, разблокируй, подтверди доверие к Mac и выбери телефон в Xcode. Включи **Настройки → Конфиденциальность и безопасность → Режим разработчика**, если система попросит. Запусти схему **Krispy** кнопкой ▶.
+5. В приложении введи числовой Apex UID и ключ Apex Legends Status. Не отправляй ключ в Issues и не добавляй в GitHub Secrets: приложение хранит его на телефоне. После первой загрузки зажми экран «Домой» → **Изменить → Добавить виджет → Krispy**. Добавь широкую карточку ранга и две маленькие: график RP и карту. Тему, язык, режим карты и желаемый интервал выбирай в приложении.
 
-[Сборки GitHub Actions](https://github.com/kinkyWonder/apex-ios/actions) проверяют компиляцию iOS без подписи. Такой артефакт **нельзя просто открыть на iPhone**. Чтобы установить с Windows без собственного Mac, нужен подписанный дистрибутив (например, TestFlight, подготовленный через аккаунт Apple Developer и Mac/облачную сборку с корректными профилями).
+### Если у тебя только Windows
+
+[GitHub Actions](https://github.com/kinkyWonder/apex-ios/actions) собирает iOS на облачном Mac. Артефакт без подписи **нельзя просто открыть на iPhone**.
+
+- Вариант без платной команды: [AltStore Classic для Windows](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows). Импортируй распакованный `.ipa` в AltStore, не удаляй расширение виджетов и обновляй подпись раз в семь дней. Переподпись Krispy этим способом не проверена: если AltStore изменит App Group или общий Keychain, виджеты могут не увидеть сохранённый профиль.
+- Для полноценного распространения можно настроить подпись приложения и расширения в GitHub Actions и отправить сборку в [TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/). Нужна команда Apple Developer Program с App Groups.
 
 Apple: [запуск на физическом устройстве](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices), [режим разработчика](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device), [App Groups](https://developer.apple.com/documentation/xcode/configuring-app-groups).
 

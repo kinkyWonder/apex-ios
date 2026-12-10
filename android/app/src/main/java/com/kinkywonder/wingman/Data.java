@@ -48,7 +48,7 @@ final class Data {
     static byte[] fetch(String url,String token)throws Exception{
         HttpsURLConnection c=(HttpsURLConnection)new URL(url).openConnection();
         c.setInstanceFollowRedirects(false);c.setConnectTimeout(token==null?4500:8000);c.setReadTimeout(token==null?6500:10000);
-        c.setRequestProperty("Accept","*/*");c.setRequestProperty("User-Agent","WingmanAndroid/1.0");
+        c.setRequestProperty("Accept","*/*");c.setRequestProperty("User-Agent","KrispyAndroid/1.0");
         if(token!=null)c.setRequestProperty("Authorization",token);
         try{
             int status=c.getResponseCode();

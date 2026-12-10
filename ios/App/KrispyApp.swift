@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct WingmanApp: App {
+struct KrispyApp: App {
     var body: some Scene {
         WindowGroup {
             WingDashboard()
@@ -157,7 +157,7 @@ private struct WingDashboard: View {
                 .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(.cyan.opacity(0.32)))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text("WINGMAN")
+                Text("KRISPY")
                     .font(.system(size: 26, weight: .black)).fontWidth(.condensed).tracking(2.4)
                     .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.65)
                 Text(l.t("ТРЕКЕР APEX LEGENDS", "APEX LEGENDS TRACKER"))
@@ -273,8 +273,8 @@ private struct WingDashboard: View {
         VStack(alignment: .leading, spacing: 7) {
             Label(l.t("Виджеты на экране «Домой»", "Widgets on the Home Screen"),
                   systemImage: "square.grid.2x2").font(.headline)
-            Text(l.t("Удержи пустое место → «Изменить» → «Добавить виджет» → Wingman. Доступны ранг, график RP и карта.",
-                     "Touch and hold an empty area → Edit → Add Widget → Wingman. Choose Rank, RP, or Map."))
+            Text(l.t("Удержи пустое место → «Изменить» → «Добавить виджет» → Krispy. Доступны ранг, график RP и карта.",
+                     "Touch and hold an empty area → Edit → Add Widget → Krispy. Choose Rank, RP, or Map."))
                 .font(.footnote).foregroundStyle(.secondary)
             Text(l.t("В режиме «Прозрачные» стекло рисует iOS. Частоту фоновых обновлений тоже определяет iOS.",
                      "In Clear mode, iOS draws the glass. iOS also determines the timing of background updates."))

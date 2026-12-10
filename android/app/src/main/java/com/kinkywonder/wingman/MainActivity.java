@@ -105,7 +105,7 @@ public final class MainActivity extends Activity {
         scroller.addView(base,new ScrollView.LayoutParams(-1,-2));
         LinearLayout top=row();LinearLayout brand=stack();
         brand.addView(label("APEX LEGENDS"));
-        TextView title=big("Wingman",36,INK);title.setLetterSpacing(-.04f);brand.addView(title);
+        TextView title=big("Krispy",36,INK);title.setLetterSpacing(-.04f);brand.addView(title);
         top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         top.addView(pill(words("Обновить","Refresh"),CYAN,()->fetch(true)));
         TextView gear=pill("⚙",INK,this::settings);gear.setContentDescription(words("Настройки","Settings"));
@@ -309,7 +309,7 @@ public final class MainActivity extends Activity {
                 }).show()));
         }
         AlertDialog dialog=new AlertDialog.Builder(this)
-                .setTitle(words("Настройки Wingman","Wingman settings")).setView(scroll)
+                .setTitle(words("Настройки Krispy","Krispy settings")).setView(scroll)
                 .setNegativeButton(words("Отмена","Cancel"),null).setPositiveButton(words("Сохранить","Save"),null).create();
         activeSettings=dialog;dialog.setOnDismissListener(d->{dialogOpen=false;activeSettings=null;});
         dialog.setOnShowListener(ignored->dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v->{

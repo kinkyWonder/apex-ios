@@ -4,8 +4,8 @@ import ImageIO
 
 enum WingStore {
     private static let service = "com.kinkywonder.apexios.token"
-    static var groupID: String? { info("WingmanAppGroup") }
-    private static var keychainGroup: String? { info("WingmanKeychainGroup") }
+    static var groupID: String? { info("KrispyAppGroup") }
+    private static var keychainGroup: String? { info("KrispyKeychainGroup") }
     private static func info(_ key: String) -> String? {
         guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String,
               !value.isEmpty, !value.contains("$(") else { return nil }

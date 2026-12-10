@@ -168,7 +168,7 @@ struct WingSnapshot: Codable, Equatable, Sendable {
         return WingHistory(points: (baseline.map { [$0.rp] } ?? []) + today.map(\.rp))
     }
     static func example(now: Date = .now) -> WingSnapshot {
-        let rank = WingRank(player: "Wingman", tier: "Diamond", division: 3, rp: 13460, season: nil, split: nil,
+        let rank = WingRank(player: "Krispy", tier: "Diamond", division: 3, rp: 13460, season: nil, split: nil,
                             goal: "Master", target: 16000, splitEnd: now.addingTimeInterval(22 * 86400), icon: nil)
         let values = [13101, 13124, 13320, 13271, 13354, 13316, 13460]
         let start = max(Calendar.current.startOfDay(for: now), now.addingTimeInterval(-7200))
@@ -191,7 +191,7 @@ enum WingFailure: String, Error, Codable, Sendable {
         case .unsupported: l.t("Данные сейчас недоступны.", "Data is currently unavailable.")
         case .network: l.t("Не удалось подключиться к ALS.", "Couldn’t connect to ALS.")
         case .invalidResponse: l.t("ALS вернул неожиданные данные.", "ALS returned unexpected data.")
-        case .noConfiguration: l.t("Укажи UID и ключ в Wingman.", "Set your UID and API key in Wingman.")
+        case .noConfiguration: l.t("Укажи UID и ключ в Krispy.", "Set your UID and API key in Krispy.")
         case .storage: l.t("Нет доступа к общим настройкам. Проверь подпись приложения.", "Shared storage unavailable. Check app signing.")
         }
     }

@@ -6,7 +6,7 @@ xcuserdata/
 **/build/
 **/.build/
 **/local.properties
-ios/Wingman.xcodeproj/
+ios/Krispy.xcodeproj/
 *.mobileprovision
 *.p12
 *.jks

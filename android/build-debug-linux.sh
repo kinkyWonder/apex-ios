@@ -3,10 +3,10 @@
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-OUTPUT="${1:-$ROOT/build/outputs/apk/debug/Wingman-Android.apk}"
+OUTPUT="${1:-$ROOT/build/outputs/apk/debug/Krispy-Android.apk}"
 [[ "$OUTPUT" = /* ]] || OUTPUT="$PWD/$OUTPUT"
 SDK_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-CACHE="${WINGMAN_SDK_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/wingman-android}"
+CACHE="${KRISPY_SDK_CACHE:-${WINGMAN_SDK_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/wingman-android}}"
 mkdir -p "$CACHE" "$(dirname -- "$OUTPUT")"
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
@@ -62,7 +62,7 @@ mkdir -p "$TMP"/{java,classes,dex}
 sed 's/^<manifest /<manifest package="com.kinkywonder.wingman" /' "$SRC/AndroidManifest.xml" >"$TMP/AndroidManifest.xml"
 "$TOOLS/aapt2" compile --dir "$SRC/res" -o "$TMP/res.zip"
 "$TOOLS/aapt2" link -I "$PLATFORM" --manifest "$TMP/AndroidManifest.xml" \
-    --min-sdk-version 26 --target-sdk-version 37 --version-code 1 --version-name 1.0.0 \
+    --min-sdk-version 26 --target-sdk-version 37 --version-code 2 --version-name 1.0.1 \
     --java "$TMP/java" -A ../assets -o "$TMP/resources.apk" "$TMP/res.zip"
 mapfile -d '' SOURCES < <(find "$SRC/java" "$TMP/java" -name '*.java' -print0)
 "$JAVAC" --release 17 -proc:none -cp "$PLATFORM" -d "$TMP/classes" "${SOURCES[@]}"
@@ -74,7 +74,7 @@ mapfile -d '' SOURCES < <(find "$SRC/java" "$TMP/java" -name '*.java' -print0)
 
 # Use your own existing Android debug keystore here if you need to install over
 # a previous build signed with the same key. Never commit the keystore.
-KEYSTORE="${WINGMAN_DEBUG_KEYSTORE:-$CACHE/debug.keystore}"
+KEYSTORE="${KRISPY_DEBUG_KEYSTORE:-${WINGMAN_DEBUG_KEYSTORE:-$CACHE/debug.keystore}}"
 if [[ ! -f "$KEYSTORE" ]]; then
     mkdir -p "$(dirname -- "$KEYSTORE")"
     "$KEYTOOL" -genkeypair -keystore "$KEYSTORE" -storepass android -alias androiddebugkey \

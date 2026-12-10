@@ -4,4 +4,4 @@
 - Rank badges come from the Apex Legends Status [ranked distribution](https://apexlegendsstatus.com/game-stats/ranked-distribution) page or the provider’s exact division PNGs. The app can use the player response’s own `rankImg` on approved hosts. No badge illustration is generated.
 - Player data, map rotation and Predator cutoff: [Apex Legends Status API](https://apexlegendsapi.com/documentation). Split dates use `global.rank.rankedSeasonMeta` when the current request falls inside that explicit period. No calendar estimate is shown as a confirmed date.
 - Rank thresholds are scoped to season 31 where known. Source: [EA Ranked overview](https://help.ea.com/en/articles/apex-legends/ranked/) and [season 31 game-file table](https://metabot.gg/en/apex-legends/ranked).
-- Apex Legends and its game artwork belong to the respective rights holders. Wingman is an unofficial fan tracker.
+- Apex Legends and its game artwork belong to the respective rights holders. Krispy is an unofficial fan tracker.

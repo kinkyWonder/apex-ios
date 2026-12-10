@@ -24,17 +24,17 @@ jobs:
           xcodebuild -version
           ./test-core.sh
           xcodegen generate
-          xcodebuild -project Wingman.xcodeproj -scheme Wingman -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/wingman" CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project Krispy.xcodeproj -scheme Krispy -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/krispy" CODE_SIGNING_ALLOWED=NO build
           mkdir -p "$RUNNER_TEMP/Payload"
-          APP="$RUNNER_TEMP/wingman/Build/Products/Debug-iphoneos/Wingman.app"
-          test -d "$APP/PlugIns/WingmanWidgets.appex"
+          APP="$RUNNER_TEMP/krispy/Build/Products/Debug-iphoneos/Krispy.app"
+          test -d "$APP/PlugIns/KrispyWidgets.appex"
           cp -R "$APP" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP"
-          ditto -c -k --keepParent Payload Wingman-iOS-unsigned.ipa
+          ditto -c -k --keepParent Payload Krispy-iOS-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: Wingman-iOS-unsigned-not-installable
-          path: ${{ runner.temp }}/Wingman-iOS-unsigned.ipa
+          name: Krispy-iOS-unsigned-not-installable
+          path: ${{ runner.temp }}/Krispy-iOS-unsigned.ipa
           if-no-files-found: error
   android:
     name: Android debug APK
@@ -48,6 +48,6 @@ jobs:
       - run: bash android/build-debug-linux.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Wingman-Android-APK
-          path: android/build/outputs/apk/debug/Wingman-Android.apk
+          name: Krispy-Android-APK
+          path: android/build/outputs/apk/debug/Krispy-Android.apk
           if-no-files-found: error

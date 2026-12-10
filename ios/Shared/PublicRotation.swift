@@ -50,7 +50,7 @@ enum WingPublicRotation {
               let url = URL(string: "https://apexlegendsstatus.com/current-map/" + path) else { return [] }
         var request = URLRequest(url: url)
         request.setValue("text/html", forHTTPHeaderField: "Accept")
-        request.setValue("WingmanIOS/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("KrispyIOS/1.0", forHTTPHeaderField: "User-Agent")
         guard let (data, response) = try? await session.data(for: request),
               let http = response as? HTTPURLResponse, http.statusCode == 200,
               http.url?.host == "apexlegendsstatus.com", data.count <= 1_000_000,

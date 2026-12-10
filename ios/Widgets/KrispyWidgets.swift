@@ -86,8 +86,8 @@ private struct WingWidgetBody: View {
             } else {
                 VStack(alignment: .leading, spacing: 7) {
                     Image(systemName: "chevron.up").foregroundStyle(Color.cyan)
-                    Text("WINGMAN").font(.system(.headline, design: .monospaced, weight: .black))
-                    Text(l.t("Открой приложение и подключи профиль.", "Open Wingman and connect your profile."))
+                    Text("KRISPY").font(.system(.headline, design: .monospaced, weight: .black))
+                    Text(l.t("Открой приложение и подключи профиль.", "Open Krispy and connect your profile."))
                         .font(.caption2).foregroundStyle(.secondary).lineLimit(3).minimumScaleFactor(0.62)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).padding(14)
             }
@@ -121,7 +121,7 @@ private struct WingMapWidget: Widget {
 }
 
 @main
-struct WingmanWidgets: WidgetBundle {
+struct KrispyWidgets: WidgetBundle {
     var body: some Widget {
         WingRankWidget()
         WingHistoryWidget()
