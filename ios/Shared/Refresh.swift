@@ -7,10 +7,10 @@ actor WingRefresher {
     func refresh(_ settings: WingSettings, period: TimeInterval, force: Bool = false) async -> WingSnapshot {
         var snapshot = WingStore.snapshot(for: settings)
         guard settings.hasUID, let token = WingStore.token(), !token.isEmpty else { return snapshot }
+        if let task = running[settings.account] { return await task.value }
         let now = Date()
         if let retry = snapshot.retryAt, retry > now { return snapshot }
         if let attempt = snapshot.attemptAt, now.timeIntervalSince(attempt) < (force ? 10 : period) { return snapshot }
-        if let task = running[settings.account] { return await task.value }
         snapshot.attemptAt = now
         try? WingStore.save(snapshot)
         let task = Task {

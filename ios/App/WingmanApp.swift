@@ -236,7 +236,7 @@ private struct WingDashboard: View {
                     Picker(l.t("Ротация карт", "Map rotation"), selection: .init(get: { prefs.mapMode }, set: controller.setMap)) {
                         ForEach(WingMode.allCases) { mode in Text(mode.title(l)).tag(mode) }
                     }.pickerStyle(.segmented)
-                    rotation(data.upcoming(mode, at: now), language: l)
+                    rotation(data.upcoming(mode, at: now), current: map, language: l)
                     if let at = data.attemptAt {
                         Text(l.t("Проверено: ", "Checked: ") + at.formatted(.dateTime.hour().minute().locale(l.locale)))
                             .font(.caption2).foregroundStyle(.secondary)
@@ -245,7 +245,7 @@ private struct WingDashboard: View {
             }
         }
     }
-    @ViewBuilder private func rotation(_ slots: [WingSlot], language: WingLanguage) -> some View {
+    @ViewBuilder private func rotation(_ slots: [WingSlot], current: WingSlot?, language: WingLanguage) -> some View {
         if !slots.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text(language.t("Дальше в ротации", "Next in rotation"))
@@ -258,8 +258,16 @@ private struct WingDashboard: View {
                             .foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.72)
                     }.font(.subheadline)
                 }
+                let pool = mapPool(([current].compactMap { $0 }) + slots, language: language)
+                Text(language.t("Карты в расписании: ", "Scheduled maps: ") + pool.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }.padding(14).wingCard(controller.settings.theme, radius: 19)
         }
+    }
+    private func mapPool(_ slots: [WingSlot], language: WingLanguage) -> [String] {
+        var seen = Set<String>()
+        return slots.compactMap { seen.insert($0.key).inserted ? $0.title(language) : nil }
     }
     private var widgetGuide: some View {
         VStack(alignment: .leading, spacing: 7) {

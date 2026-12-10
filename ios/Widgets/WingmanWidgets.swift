@@ -97,26 +97,34 @@ private struct WingWidgetBody: View {
     }
 }
 
-private struct WingWidget: Widget {
-    let kind: WingWidgetKind
-    var body: some WidgetConfiguration {
-        let l = WingStore.settings().language
-        return StaticConfiguration(kind: kind.rawValue, provider: WingProvider(kind: kind)) {
-            WingWidgetBody(entry: $0, kind: kind)
-        }
-        .configurationDisplayName(kind.title(l))
-        .description(kind.description(l))
-        .supportedFamilies([kind.family])
-        .contentMarginsDisabled()
-        .containerBackgroundRemovable(true)
+@MainActor
+private func configuration(_ kind: WingWidgetKind) -> some WidgetConfiguration {
+    let l = WingStore.settings().language
+    return StaticConfiguration(kind: kind.rawValue, provider: WingProvider(kind: kind)) {
+        WingWidgetBody(entry: $0, kind: kind)
     }
+    .configurationDisplayName(kind.title(l))
+    .description(kind.description(l))
+    .supportedFamilies([kind.family])
+    .contentMarginsDisabled()
+    .containerBackgroundRemovable(true)
+}
+
+private struct WingRankWidget: Widget {
+    var body: some WidgetConfiguration { configuration(.rank) }
+}
+private struct WingHistoryWidget: Widget {
+    var body: some WidgetConfiguration { configuration(.history) }
+}
+private struct WingMapWidget: Widget {
+    var body: some WidgetConfiguration { configuration(.map) }
 }
 
 @main
 struct WingmanWidgets: WidgetBundle {
     var body: some Widget {
-        WingWidget(kind: .rank)
-        WingWidget(kind: .history)
-        WingWidget(kind: .map)
+        WingRankWidget()
+        WingHistoryWidget()
+        WingMapWidget()
     }
 }
