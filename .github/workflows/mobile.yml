@@ -28,6 +28,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/Payload"
           APP="$RUNNER_TEMP/krispy/Build/Products/Debug-iphoneos/Krispy.app"
           test -d "$APP/PlugIns/KrispyWidgets.appex"
+          for BUNDLE in "$APP" "$APP/PlugIns/KrispyWidgets.appex"; do
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$BUNDLE/Info.plist")" = 1.0.3
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$BUNDLE/Info.plist")" = 4
+          done
           ./package-altstore.sh "$APP" "$RUNNER_TEMP/Krispy-iOS-for-AltStore.ipa"
           cp -R "$APP" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP"
