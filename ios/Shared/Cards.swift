@@ -215,7 +215,7 @@ struct WingRankCard: View {
     private func verticalContent(_ u: CGFloat) -> some View {
         let rank = data.rank
         let history = data.today(at)
-        VStack(alignment: .leading, spacing: u * 0.10) {
+        return VStack(alignment: .leading, spacing: u * 0.10) {
             VStack(alignment: .leading, spacing: u * 0.035) {
                 WingLabel(title: l.t("Текущий ранг", "Current rank"), icon: "shield.lefthalf.filled", size: u * 0.075)
                 HStack(spacing: u * 0.05) {
@@ -232,7 +232,7 @@ struct WingRankCard: View {
                         .foregroundStyle(settings.theme == .minimal ? white : (delta < 0 ? red : green))
                 }
             }
-            Rectangle().fill(.white.opacity(0.12)).frame(height: 1)
+            Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1)
             VStack(alignment: .leading, spacing: u * 0.035) {
                 WingLabel(title: l.t("Цель ранга", "Rank goal"), icon: "scope", size: u * 0.075)
                 HStack(spacing: u * 0.05) {

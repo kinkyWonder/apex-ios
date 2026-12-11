@@ -100,7 +100,7 @@ private struct WingWidgetBody: View {
                 }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).padding(14)
             }
         }
-        .containerBackground(for: .widget) { WingMaterial(theme: theme) }
+        .containerBackground(for: .widget) { WingMaterial(theme: entry.settings.theme) }
     }
 }
 
