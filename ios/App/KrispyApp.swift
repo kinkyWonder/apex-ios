@@ -229,7 +229,7 @@ private struct WingDashboard: View {
                 HStack(spacing: 10) {
                     WingHistoryCard(data: data, settings: prefs, at: now)
                         .aspectRatio(1, contentMode: .fit).wingCard(prefs.theme)
-                    WingMapCard(slot: map, mode: mode, settings: prefs, at: now)
+                    WingMapCard(slot: map, nextSlot: data.upcoming(mode, at: now).first, mode: mode, settings: prefs, at: now)
                         .aspectRatio(1, contentMode: .fit).wingCard(prefs.theme)
                 }
                 if !sample {

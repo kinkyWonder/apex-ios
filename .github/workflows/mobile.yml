@@ -1,7 +1,7 @@
 name: Mobile builds
 on:
   push:
-    branches: [main]
+    branches: [main, build/krispy-1.0.3]
   pull_request:
   workflow_dispatch:
 
@@ -43,6 +43,7 @@ jobs:
           path: ${{ runner.temp }}/Krispy-iOS-for-AltStore.ipa
           if-no-files-found: error
   android:
+    if: github.ref != 'refs/heads/build/krispy-1.0.3'
     name: Android debug APK
     runs-on: ubuntu-latest
     steps:

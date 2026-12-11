@@ -27,7 +27,7 @@ private enum WingWidgetKind: String {
         case .map: l.t("Карта и время до её смены.", "Current map and time until rotation.")
         }
     }
-    var family: WidgetFamily { self == .rank ? .systemMedium : .systemSmall }
+    var families: [WidgetFamily] { [.systemSmall, .systemLarge] }
 }
 
 private struct WingProvider<Intent: KrispyWidgetPresentationIntent>: AppIntentTimelineProvider {
@@ -79,7 +79,6 @@ private struct WingWidgetBody: View {
     let kind: WingWidgetKind
     var body: some View {
         let l = entry.settings.language
-        let theme = entry.settings.theme
         Group {
             if entry.configured {
                 switch kind {
@@ -89,6 +88,7 @@ private struct WingWidgetBody: View {
                     WingHistoryCard(data: entry.data, settings: entry.settings, at: entry.date)
                 case .map:
                     WingMapCard(slot: entry.data.current(entry.settings.mapMode, at: entry.date),
+                                nextSlot: entry.data.upcoming(entry.settings.mapMode, at: entry.date).first,
                                 mode: entry.settings.mapMode, settings: entry.settings, at: entry.date, widget: true)
                 }
             } else {
@@ -100,7 +100,6 @@ private struct WingWidgetBody: View {
                 }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).padding(14)
             }
         }
-        .overlay(WingBorder(theme: theme))
         .containerBackground(for: .widget) { WingMaterial(theme: theme) }
     }
 }
@@ -113,7 +112,7 @@ private func configuration<Intent: KrispyWidgetPresentationIntent>(_ kind: WingW
     }
     .configurationDisplayName(kind.title(l))
     .description(kind.description(l))
-    .supportedFamilies([kind.family])
+    .supportedFamilies(kind.families)
     .contentMarginsDisabled()
     .containerBackgroundRemovable(true)
 }

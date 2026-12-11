@@ -2,13 +2,14 @@ import AppIntents
 import Foundation
 
 enum KrispyWidgetAppearance: String, AppEnum {
-    case followApp, glass, classic
+    case followApp, glass, classic, minimal
 
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Appearance")
     static let caseDisplayRepresentations: [Self: DisplayRepresentation] = [
         .followApp: DisplayRepresentation(title: "Use app setting"),
         .glass: DisplayRepresentation(title: "Glass"),
-        .classic: DisplayRepresentation(title: "Classic")
+        .classic: DisplayRepresentation(title: "Classic"),
+        .minimal: DisplayRepresentation(title: "Minimal")
     ]
 
     var themeOverride: WingTheme? {
@@ -16,6 +17,7 @@ enum KrispyWidgetAppearance: String, AppEnum {
         case .followApp: nil
         case .glass: .glass
         case .classic: .classic
+        case .minimal: .minimal
         }
     }
 }

@@ -13,11 +13,16 @@ struct WingWall: View {
     var theme: WingTheme
     var body: some View {
         ZStack {
-            LinearGradient(colors: theme == .glass ? [
-                Color(red: 0.08, green: 0.15, blue: 0.22), Color(red: 0.045, green: 0.067, blue: 0.1)
-            ] : [
-                Color(red: 0.025, green: 0.08, blue: 0.28), Color(red: 0.09, green: 0.12, blue: 0.28)
-            ], startPoint: .topTrailing, endPoint: .bottomLeading)
+            if theme == .minimal {
+                Color.black
+            } else {
+                LinearGradient(colors: theme == .glass ? [
+                    Color(red: 0.08, green: 0.15, blue: 0.22), Color(red: 0.045, green: 0.067, blue: 0.1)
+                ] : [
+                    Color(red: 0.025, green: 0.08, blue: 0.28), Color(red: 0.09, green: 0.12, blue: 0.28)
+                ], startPoint: .topTrailing, endPoint: .bottomLeading)
+            }
+            if theme != .minimal {
             GeometryReader { proxy in
                 let w = proxy.size.width, h = proxy.size.height
                 Ellipse()
@@ -36,6 +41,7 @@ struct WingWall: View {
                     p.addLine(to: CGPoint(x: -w * 0.24, y: h * 0.94))
                 }.stroke((theme == .glass ? Color.red : Color.cyan).opacity(0.14), lineWidth: 18)
             }.accessibilityHidden(true)
+            }
         }
     }
 }
@@ -43,7 +49,9 @@ struct WingWall: View {
 struct WingMaterial: View {
     let theme: WingTheme
     var body: some View {
-        if theme == .classic {
+        if theme == .minimal {
+            Color.black
+        } else if theme == .classic {
             LinearGradient(colors: [Color(white: 0.17), Color(white: 0.08)], startPoint: .top, endPoint: .bottom)
         } else {
             ZStack {
@@ -114,7 +122,9 @@ extension View {
     func wingCard(_ theme: WingTheme, radius: CGFloat = 26) -> some View {
         background { WingMaterial(theme: theme).clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous)) }
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .overlay(WingBorder(theme: theme, radius: radius))
+            .overlay {
+                if theme != .minimal { WingBorder(theme: theme, radius: radius) }
+            }
     }
 }
 
@@ -191,19 +201,69 @@ struct WingRankCard: View {
     var l: WingLanguage { settings.language }
     var body: some View {
         GeometryReader { box in
-            let unit = min(box.size.width / 2.12, box.size.height)
-            content(unit)
-                .padding(unit * 0.10)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            let tall = box.size.height > box.size.width * 1.25
+            let unit = tall ? min(box.size.width / 1.25, box.size.height / 2.35)
+                            : min(box.size.width / 2.12, box.size.height)
+            Group {
+                if tall { verticalContent(unit) } else { content(unit) }
+            }
+            .padding(unit * 0.10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .accessibilityElement(children: .contain)
     }
+    private func verticalContent(_ u: CGFloat) -> some View {
+        let rank = data.rank
+        let history = data.today(at)
+        VStack(alignment: .leading, spacing: u * 0.10) {
+            VStack(alignment: .leading, spacing: u * 0.035) {
+                WingLabel(title: l.t("Текущий ранг", "Current rank"), icon: "shield.lefthalf.filled", size: u * 0.075)
+                HStack(spacing: u * 0.05) {
+                    WingBadge(tier: rank?.tier ?? "", division: rank?.division, size: u * 0.24, tint: settings.theme == .glass ? blue : white)
+                    rankText(rank?.name ?? "—", size: u * 0.15, color: settings.theme == .glass ? blue : white, glow: settings.theme == .glass)
+                    Spacer(minLength: 0)
+                    Text(rank.map { l.number($0.rp) + " RP" } ?? "— RP")
+                        .font(.system(size: u * 0.15, weight: .heavy, design: .rounded))
+                        .monospacedDigit().foregroundStyle(white).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                if let delta = history.delta {
+                    Text(l.t("Сегодня ", "Today ") + l.signed(delta) + " RP")
+                        .font(.system(size: u * 0.085, weight: .semibold))
+                        .foregroundStyle(settings.theme == .minimal ? white : (delta < 0 ? red : green))
+                }
+            }
+            Rectangle().fill(.white.opacity(0.12)).frame(height: 1)
+            VStack(alignment: .leading, spacing: u * 0.035) {
+                WingLabel(title: l.t("Цель ранга", "Rank goal"), icon: "scope", size: u * 0.075)
+                HStack(spacing: u * 0.05) {
+                    WingBadge(tier: rank?.goal ?? "", size: u * 0.21, tint: settings.theme == .minimal ? white : purple)
+                    rankText(rank?.goal ?? "—", size: u * 0.15, color: settings.theme == .minimal ? white : purple, glow: settings.theme == .glass)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(rank?.remaining.map { l.number($0) } ?? "—")
+                        .font(.system(size: u * 0.16, weight: .heavy, design: .rounded)).foregroundStyle(white)
+                    Text(l.t("RP до цели", "RP to goal")).font(.system(size: u * 0.08)).foregroundStyle(muted)
+                }
+                if let rank, let progress = rank.progress {
+                    WingRail(value: progress, colors: settings.theme == .minimal ? [white, muted] : [purple, Color(red: 0.95, green: 0.37, blue: 0.86)],
+                             height: max(3, u * 0.025), theme: settings.theme)
+                }
+            }
+            Spacer(minLength: 0)
+            splitText(rank).foregroundStyle(muted).font(.system(size: u * 0.07, weight: .medium))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
     private func content(_ u: CGFloat) -> some View {
         let rank = data.rank
         let score = rank.map { l.number($0.rp) + " RP" } ?? "— RP"
         let history = data.today(at)
         let theme = settings.theme
         let rankTint = theme == .glass ? blue : white
+        let goalTint = theme == .minimal ? white : purple
+        let gainTint = theme == .minimal ? white : green
+        let lossTint = theme == .minimal ? muted : red
         return HStack(alignment: .top, spacing: u * 0.09) {
             VStack(alignment: .leading, spacing: u * 0.044) {
                 WingLabel(title: l.t("Текущий ранг", "Current rank"), icon: "shield.lefthalf.filled", size: u * 0.073)
@@ -219,7 +279,7 @@ struct WingRankCard: View {
                 if let delta = history.delta {
                     WingLabel(title: l.t("Сегодня", "Today"), size: u * 0.057)
                     Label(l.signed(delta) + " RP", systemImage: delta < 0 ? "arrow.down.right" : "arrow.up.right")
-                        .foregroundStyle(delta < 0 ? red : green)
+                        .foregroundStyle(delta < 0 ? lossTint : gainTint)
                         .font(.system(size: u * 0.108, weight: .heavy, design: .rounded))
                         .lineLimit(1).minimumScaleFactor(0.6)
                 } else {
@@ -233,8 +293,8 @@ struct WingRankCard: View {
             VStack(alignment: .leading, spacing: u * 0.044) {
                 WingLabel(title: l.t("Цель ранга", "Rank goal"), icon: "scope", size: u * 0.073)
                 HStack(spacing: u * 0.04) {
-                    WingBadge(tier: rank?.goal ?? "", size: u * 0.25, tint: purple)
-                    rankText(rank?.goal ?? "—", size: u * 0.165, color: purple, glow: theme == .glass)
+                    WingBadge(tier: rank?.goal ?? "", size: u * 0.25, tint: goalTint)
+                    rankText(rank?.goal ?? "—", size: u * 0.165, color: goalTint, glow: theme == .glass)
                 }.frame(height: u * 0.29)
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(rank?.remaining.map { l.number($0) } ?? "—")
@@ -247,7 +307,7 @@ struct WingRankCard: View {
                     Text(l.number(rank.rp) + " / " + l.number(rank.target ?? 0) + " RP")
                         .font(.system(size: u * 0.067, design: .monospaced)).foregroundStyle(muted)
                         .lineLimit(1).minimumScaleFactor(0.62)
-                    WingRail(value: progress, colors: [Color.purple, Color(red: 0.95, green: 0.37, blue: 0.86)],
+                    WingRail(value: progress, colors: theme == .minimal ? [white, muted] : [Color.purple, Color(red: 0.95, green: 0.37, blue: 0.86)],
                              height: u * 0.027, theme: theme)
                 }
                 splitText(rank)
@@ -283,10 +343,11 @@ struct WingHistoryCard: View {
     let at: Date
     var body: some View {
         GeometryReader { p in
+            let tall = p.size.height > p.size.width * 1.25
             let u = min(p.size.width, p.size.height)
             let l = settings.language
             let summary = data.today(at)
-            let trend = (summary.delta ?? 0) >= 0 ? green : red
+            let trend = settings.theme == .minimal ? white : ((summary.delta ?? 0) >= 0 ? green : red)
             VStack(alignment: .leading, spacing: u * 0.046) {
                 HStack {
                     WingLabel(title: l.t("Сегодня", "Today"), size: u * 0.08)
@@ -309,7 +370,7 @@ struct WingHistoryCard: View {
                     .font(.system(size: u * 0.083)).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.64)
                 Spacer(minLength: 0)
                 WingChart(points: summary.points, theme: settings.theme)
-                    .frame(height: u * 0.26)
+                    .frame(height: u * (tall ? 0.78 : 0.26))
                     .accessibilityLabel(l.t("График RP", "RP chart"))
             }
             .padding(u * 0.105)
@@ -324,7 +385,7 @@ private struct WingChart: View {
     let theme: WingTheme
     var body: some View {
         Canvas { ctx, size in
-            let gradient = Gradient(colors: theme == .glass ? [blue, green, .orange, red] : [red, red])
+            let gradient = Gradient(colors: theme == .minimal ? [white, white] : (theme == .glass ? [blue, green, .orange, red] : [red, red]))
             let inset: CGFloat = 4
             let width = max(1, size.width - 2*inset)
             let h = max(1, size.height - 2*inset)
@@ -353,19 +414,20 @@ private struct WingChart: View {
                 var area = line
                 area.addLine(to: .init(x: last.x, y: size.height))
                 area.addLine(to: .init(x: first.x, y: size.height)); area.closeSubpath()
-                ctx.fill(area, with: .linearGradient(.init(colors: [red.opacity(0.20), .clear]),
+                ctx.fill(area, with: .linearGradient(.init(colors: [(theme == .minimal ? white : red).opacity(0.20), .clear]),
                                                      startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
                 ctx.stroke(line, with: .linearGradient(gradient, startPoint: .zero, endPoint: CGPoint(x: size.width, y: 0)),
                            style: .init(lineWidth: 2.25, lineCap: .round, lineJoin: .round))
             }
             let dot = CGRect(x: last.x-3.1, y: last.y-3.1, width: 6.2, height: 6.2)
-            ctx.fill(Path(ellipseIn: dot), with: .color(red))
+            ctx.fill(Path(ellipseIn: dot), with: .color(theme == .minimal ? white : red))
         }
     }
 }
 
 struct WingMapCard: View {
     let slot: WingSlot?
+    var nextSlot: WingSlot? = nil
     let mode: WingMode
     let settings: WingSettings
     let at: Date
@@ -401,7 +463,23 @@ struct WingMapCard: View {
                         Text(timerInterval: slot.start...slot.end, pauseTime: nil, countsDown: true, showsHours: true)
                             .font(.system(size: u * 0.135, weight: .semibold, design: .monospaced))
                             .monospacedDigit().foregroundStyle(white).lineLimit(1).minimumScaleFactor(0.65)
-                        WingRail(value: slot.progress(at), colors: [red.opacity(0.86), red], height: u * 0.03, theme: settings.theme)
+                        WingRail(value: slot.progress(at), colors: settings.theme == .minimal ? [white, muted] : [red.opacity(0.86), red], height: max(2, u * 0.03), theme: settings.theme)
+                        if let nextSlot {
+                            HStack(spacing: u * 0.035) {
+                                Text(l.t("ДАЛЕЕ", "NEXT"))
+                                    .font(.system(size: u * 0.065, weight: .bold, design: .monospaced))
+                                    .foregroundStyle(muted)
+                                Text(nextSlot.title(l))
+                                    .font(.system(size: u * 0.085, weight: .semibold))
+                                    .foregroundStyle(white)
+                                    .lineLimit(1).minimumScaleFactor(0.65)
+                                Spacer(minLength: 0)
+                                Text(nextSlot.start.formatted(.dateTime.hour().minute().locale(l.locale)))
+                                    .font(.system(size: u * 0.07, weight: .medium, design: .monospaced))
+                                    .foregroundStyle(muted).monospacedDigit()
+                            }
+                            .padding(.top, u * 0.012)
+                        }
                     } else {
                         Text(l.t("Ждём данные ALS", "Waiting for ALS"))
                             .font(.system(size: u * 0.083)).foregroundStyle(muted)
@@ -416,14 +494,14 @@ struct WingMapCard: View {
     }
     private func tag(_ title: String, u: CGFloat, live: Bool) -> some View {
         HStack(spacing: u * 0.027) {
-            if live { Circle().fill(red).frame(width: u * 0.035, height: u * 0.035) }
+            if live { Circle().fill(settings.theme == .minimal ? white : red).frame(width: u * 0.035, height: u * 0.035) }
             Text(title.uppercased()).lineLimit(1).minimumScaleFactor(0.61)
         }
         .font(.system(size: u * 0.064, weight: .bold, design: .monospaced))
         .tracking(u * 0.003)
         .foregroundStyle(white)
         .padding(.horizontal, u * 0.07).padding(.vertical, u * 0.039)
-        .background(live ? Color(red: 0.29, green: 0.09, blue: 0.09).opacity(0.8) : .black.opacity(0.61), in: Capsule())
-        .overlay(Capsule().strokeBorder(live ? red.opacity(0.82) : .white.opacity(0.38), lineWidth: 0.75))
+        .background(live ? (settings.theme == .minimal ? Color.white.opacity(0.12) : Color(red: 0.29, green: 0.09, blue: 0.09).opacity(0.8)) : .black.opacity(0.61), in: Capsule())
+        .overlay(Capsule().strokeBorder(live ? (settings.theme == .minimal ? white.opacity(0.42) : red.opacity(0.82)) : .white.opacity(0.38), lineWidth: 0.75))
     }
 }

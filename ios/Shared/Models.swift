@@ -14,10 +14,14 @@ enum WingLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
 }
 
 enum WingTheme: String, Codable, CaseIterable, Identifiable, Sendable {
-    case glass, classic
+    case glass, classic, minimal
     var id: String { rawValue }
     func title(_ l: WingLanguage) -> String {
-        self == .glass ? l.t("Стекло", "Glass") : l.t("Классика", "Classic")
+        switch self {
+        case .glass: l.t("Стекло", "Glass")
+        case .classic: l.t("Классика", "Classic")
+        case .minimal: l.t("Минимализм", "Minimal")
+        }
     }
 }
 
