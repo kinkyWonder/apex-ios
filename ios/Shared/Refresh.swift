@@ -22,6 +22,68 @@ actor WingRefresher {
         return value
     }
 
+    // The full app sync can involve several requests, sleeps, and artwork downloads.
+    // SpringBoard only needs one small update and must always get a usable cached entry.
+    func refreshForWidget(_ settings: WingSettings, maps: Bool) async -> WingSnapshot {
+        var before = WingStore.snapshot(for: settings)
+        let now = Date()
+        guard before.shouldRefreshWidget(maps: maps, at: now, period: settings.widgetInterval),
+              !widgetBusy, running[settings.account] == nil,
+              settings.hasUID, let token = WingStore.token(), !token.isEmpty else { return before }
+        widgetBusy = true
+        defer { widgetBusy = false }
+        before.attemptAt = now
+        try? WingStore.save(before)
+
+        let api = WingAPI(key: token, widget: true)
+        do {
+            if maps {
+                let fresh = try await api.maps()
+                guard WingStore.settings().account == settings.account, WingStore.token() == token else {
+                    return WingSnapshot(account: settings.account)
+                }
+                var result = WingStore.snapshot(for: settings)
+                for (mode, slots) in fresh {
+                    let later = (result.maps[mode] ?? []).filter { old in
+                        old.start >= (slots.last?.end ?? now) && old.end > now
+                    }
+                    result.maps[mode] = slots + later
+                }
+                result.mapsAt = .now
+                result.mapError = nil
+                try? WingStore.save(result)
+                return result
+            }
+            var rank = try await api.rank(settings)
+            guard WingStore.settings().account == settings.account, WingStore.token() == token else {
+                return WingSnapshot(account: settings.account)
+            }
+            var result = WingStore.snapshot(for: settings)
+            if let previous = result.rank, rank.tier == "Master", previous.tier == "Master",
+               rank.season == previous.season, rank.split == previous.split {
+                rank.target = previous.target
+            }
+            result.rank = rank
+            result.rankAt = .now
+            result.rankError = nil
+            result.record(rank, at: .now)
+            try? WingStore.save(result)
+            return result
+        } catch {
+            guard WingStore.settings().account == settings.account, WingStore.token() == token else {
+                return WingSnapshot(account: settings.account)
+            }
+            var result = WingStore.snapshot(for: settings)
+            if let retry = (error as? WingAPI.ResponseFailure)?.retry {
+                result.retryAt = Date().addingTimeInterval(retry)
+                try? WingStore.save(result)
+            }
+            return result
+        }
+    }
+
+    private var widgetBusy = false
+
     private static func update(_ previous: WingSnapshot, settings: WingSettings, token: String) async -> WingSnapshot {
         let api = WingAPI(key: token)
         let now = Date()

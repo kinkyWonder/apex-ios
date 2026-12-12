@@ -14,20 +14,23 @@ private final class NoCredentialRedirect: NSObject, URLSessionTaskDelegate, @unc
 
 struct WingAPI {
     static let source = URL(string: "https://apexlegendsstatus.com/")!
-    private static let session: URLSession = {
+    private static func makeSession(timeout: TimeInterval) -> URLSession {
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 10
-        config.timeoutIntervalForResource = 14
+        config.timeoutIntervalForRequest = min(10, timeout)
+        config.timeoutIntervalForResource = timeout
         config.urlCache = nil
         config.httpShouldSetCookies = false
         return URLSession(configuration: config, delegate: NoCredentialRedirect(), delegateQueue: nil)
-    }()
+    }
+    private static let session = makeSession(timeout: 14)
+    private static let widgetSession = makeSession(timeout: 2.5)
 
     struct ResponseFailure: Error {
         let kind: WingFailure
         var retry: TimeInterval? = nil
     }
     let key: String
+    var widget = false
 
     private func request(_ path: String, parameters: [String: String] = [:]) async throws -> [String: Any] {
         var url = URLComponents()
@@ -45,7 +48,7 @@ struct WingAPI {
         request.setValue("KrispyIOS/1.0", forHTTPHeaderField: "User-Agent")
         let data: Data, reply: URLResponse
         do {
-            (data, reply) = try await Self.session.data(for: request)
+            (data, reply) = try await (widget ? Self.widgetSession : Self.session).data(for: request)
         } catch { throw ResponseFailure(kind: .network) }
         guard let http = reply as? HTTPURLResponse else { throw ResponseFailure(kind: .invalidResponse) }
         switch http.statusCode {

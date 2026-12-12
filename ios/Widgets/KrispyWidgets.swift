@@ -7,6 +7,7 @@ private struct WingEntry: TimelineEntry {
     var settings: WingSettings
     var data: WingSnapshot
     var configured: Bool
+    var notice: String? = nil
 }
 
 private enum WingWidgetKind: String {
@@ -27,14 +28,14 @@ private enum WingWidgetKind: String {
         case .map: l.t("Карта и время до её смены.", "Current map and time until rotation.")
         }
     }
-    var families: [WidgetFamily] { [.systemSmall, .systemLarge] }
+    var families: [WidgetFamily] { self == .rank ? [.systemSmall, .systemMedium, .systemLarge] : [.systemSmall, .systemLarge] }
 }
 
 private struct WingProvider<Intent: KrispyWidgetPresentationIntent>: AppIntentTimelineProvider {
     let kind: WingWidgetKind
 
     func placeholder(in context: Context) -> WingEntry {
-        .init(date: .now, settings: WingStore.settings(), data: .example(), configured: true)
+        .init(date: .now, settings: WingSettings(), data: .init(), configured: false)
     }
 
     private func resolvedPreferences(for configuration: Intent) -> WingSettings {
@@ -46,17 +47,19 @@ private struct WingProvider<Intent: KrispyWidgetPresentationIntent>: AppIntentTi
 
     func snapshot(for configuration: Intent, in context: Context) async -> WingEntry {
         let prefs = resolvedPreferences(for: configuration)
-        return .init(date: .now, settings: prefs,
-                     data: context.isPreview ? .example() : WingStore.snapshot(for: prefs),
-                     configured: context.isPreview || (prefs.hasUID && WingStore.token() != nil))
+        let now = Date()
+        if context.isPreview {
+            return .init(date: now, settings: prefs, data: .example(now: now), configured: true)
+        }
+        return displayEntry(prefs, data: WingStore.snapshot(for: prefs), at: now)
     }
 
     func timeline(for configuration: Intent, in context: Context) async -> Timeline<WingEntry> {
         let prefs = resolvedPreferences(for: configuration)
-        let configured = prefs.hasUID && WingStore.token() != nil
-        let data = configured
-            ? await WingRefresher.shared.refresh(prefs, period: prefs.widgetInterval)
-            : WingStore.snapshot(for: prefs)
+        let cached = WingStore.snapshot(for: prefs)
+        let data = cached.shouldRefreshWidget(maps: kind == .map, at: .now, period: prefs.widgetInterval)
+            ? await WingRefresher.shared.refreshForWidget(prefs, maps: kind == .map)
+            : cached
         let now = Date()
         var changes: [Date] = [now]
         if kind == .map {
@@ -68,10 +71,24 @@ private struct WingProvider<Intent: KrispyWidgetPresentationIntent>: AppIntentTi
         }
         if kind == .rank, let end = data.rank?.end(prefs), end > now { changes.append(end) }
         let entries = Array(Set(changes).sorted().prefix(12)).map {
-            WingEntry(date: $0, settings: prefs, data: data, configured: configured)
+            displayEntry(prefs, data: data, at: $0)
         }
         let check = max(data.retryAt ?? now, now.addingTimeInterval(prefs.widgetInterval))
-        return Timeline(entries: entries, policy: configured ? .after(check) : .never)
+        return Timeline(entries: entries, policy: .after(check))
+    }
+
+    private func displayEntry(_ prefs: WingSettings, data: WingSnapshot, at date: Date) -> WingEntry {
+        let l = prefs.language
+        let hasData = kind == .map ? data.maps[prefs.mapMode]?.isEmpty == false : data.rank != nil
+        let notice: String
+        if !WingStore.sharedAvailable {
+            notice = l.t("Виджет не видит данные Krispy. Открой приложение.", "Widget can't access Krispy data. Open the app.")
+        } else if !prefs.hasUID {
+            notice = l.t("Открой Krispy и подключи профиль.", "Open Krispy and connect your profile.")
+        } else {
+            notice = l.t("Открой Krispy и обнови данные.", "Open Krispy and refresh your data.")
+        }
+        return .init(date: date, settings: prefs, data: data, configured: prefs.hasUID && hasData, notice: notice)
     }
 }
 private struct WingWidgetBody: View {
@@ -94,9 +111,9 @@ private struct WingWidgetBody: View {
             } else {
                 VStack(alignment: .leading, spacing: 7) {
                     Image(systemName: "chevron.up").foregroundStyle(Color.cyan)
-                    Text("KRISPY").font(.system(.headline, design: .monospaced, weight: .black))
-                    Text(l.t("Открой приложение и подключи профиль.", "Open Krispy and connect your profile."))
-                        .font(.caption2).foregroundStyle(.secondary).lineLimit(3).minimumScaleFactor(0.62)
+                    Text("KRISPY").font(.system(.headline, design: .monospaced, weight: .black)).foregroundStyle(.white)
+                    Text(entry.notice ?? l.t("Открой Krispy", "Open Krispy"))
+                        .font(.caption2).foregroundStyle(.white.opacity(0.82)).lineLimit(3).minimumScaleFactor(0.62)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).padding(14)
             }
         }

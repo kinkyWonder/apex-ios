@@ -144,6 +144,14 @@ struct WingSnapshot: Codable, Equatable, Sendable {
     var rankError: WingFailure?
     var mapError: WingFailure?
 
+    func shouldRefreshWidget(maps: Bool, at now: Date, period: TimeInterval) -> Bool {
+        guard retryAt.map({ $0 <= now }) ?? true,
+              attemptAt.map({ now.timeIntervalSince($0) >= 2.2 }) ?? true else { return false }
+        // The first render never waits on the internet. Krispy primes the cache.
+        guard let last = (maps ? mapsAt : rankAt) else { return false }
+        return now.timeIntervalSince(last) >= period
+    }
+
     func current(_ mode: WingMode, at: Date) -> WingSlot? {
         maps[mode]?.last { $0.start <= at && at < $0.end }
     }
